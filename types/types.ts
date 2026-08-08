@@ -1,0 +1,1 @@
+export type TranslationFileType = Record<string,string> | Record<string,TranslationFileType>
