@@ -9,8 +9,11 @@
     "dev": "tsx src/main.ts"
   },
   "dependencies": {
+    "@inquirer/core": "^11.2.1",
     "@inquirer/prompts": "^7.8.0",
-    "conf":"^15.1.0"
+    "boxen": "^8.0.1",
+    "cli-highlight": "^2.1.11",
+    "conf": "^15.1.0"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

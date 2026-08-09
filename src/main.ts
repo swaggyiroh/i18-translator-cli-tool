@@ -1,9 +1,8 @@
 import commonjs = require("@inquirer/prompts");
-import { settingsMenu } from "./menue/settings"
+import { settingsMenu } from "./menue/settings";
 import { addTranslation } from "./menue/add";
 
 async function main(): Promise<void> {
-
   while (true) {
     const option = await commonjs.select({
       message: "What do you want to do?",
