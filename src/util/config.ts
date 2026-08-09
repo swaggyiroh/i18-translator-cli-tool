@@ -1,4 +1,5 @@
 import Conf from "conf";
+import { getWorkingDirectory } from "./files";
 
 export type ProjectConfiguration = {
   name:string;
@@ -30,11 +31,22 @@ export function saveConfig(newConfig: Configuration): boolean {
   }
 }
 
-export async function editProject(project: ProjectConfiguration): Promise<void> {
-  const config = await loadConfig();
+export function getProjectByPath(path:string){
+  const config = loadConfig();
+  return config.projects.find((project) => project.path === path);
+}
+
+export function getCurrentProject(){
+  const current = getWorkingDirectory();
+  return getProjectByPath(current);
+}
+
+
+export async function editProject(projectName:string,project: ProjectConfiguration): Promise<void> {
+  const config =  loadConfig();
 
   const existing = config.projects.find(
-    (p) => p.name === project.name
+    (p) => p.name === projectName
   );
 
   if (!existing) {
@@ -45,19 +57,26 @@ export async function editProject(project: ProjectConfiguration): Promise<void> 
   existing.name = project.name;
   existing.path = project.path;
 
-  await saveConfig(config);
+   saveConfig(config);
 }
-export async function initProject(project: ProjectConfiguration): void {
-  const config = await loadConfig();
+
+export async function initProject(project: ProjectConfiguration): Promise<void>{
+  const config =  loadConfig();
 
   if(config.projects.find((p) => {
     return (p.name === project.name || p.path === project.path || p.localesPath === project.localesPath)
   })){
-    console.log("HALLO")
+    console.log("project exists already")
     return;
   }
   config.projects.push(project);
 
   saveConfig(config);
 
+}
+
+export async function removeProject(project: ProjectConfiguration): Promise<void> {
+  const config = loadConfig();
+  config.projects = config.projects.filter((p) => p.name !== project.name)
+  saveConfig(config);
 }

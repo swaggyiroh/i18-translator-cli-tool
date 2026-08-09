@@ -1,28 +1,39 @@
-import boxen from "boxen";
 import highlight from "cli-highlight";
 import {
   editProject,
   loadConfig,
   ProjectConfiguration,
-  saveConfig,
+  removeProject,
 } from "../../util/config";
 import { input, select } from "@inquirer/prompts";
 
 export async function manageProjects(): Promise<void> {
   const config = loadConfig();
 
-  const project = await select({
-    message: "Projects",
-    choices: config.projects.map((project) => ({
-      name: project.name,
-      value: project,
-      description: highlight(JSON.stringify(project, null, 2), {
-        language: "json",
-      }),
-    })),
-  });
+const choices = config.projects.map((project) => ({
+  name: project.name,
+  value: project.name,
+  description: highlight(JSON.stringify(project, null, 2), {
+    language: "json",
+  }),
+}));
 
-  const selected = config.projects.filter((p) => p.name === project.name)[0];
+choices.push({
+  name: "Back", value: "back",
+  description: ""
+});
+
+const project = await select({
+  message: "Projects",
+  choices,
+});
+
+if (project === "back") {
+  return;
+}
+  const selected = config.projects.filter((p) => p.name === project)[0];
+
+  
 
   console.log(
     "\n" +
@@ -35,8 +46,9 @@ export async function manageProjects(): Promise<void> {
   const option = await select({
     message: "Settings",
     choices: [
-      { name: "Back", value: "back" },
       { name: "Edit", value: "edit" },
+      { name: "DELETE", value: "del" },
+      { name: "Back", value: "back" },
     ],
   });
 
@@ -44,7 +56,10 @@ export async function manageProjects(): Promise<void> {
     case "back":
       return;
     case "edit":
-      await edit(selected);
+      await edit(config.projects.find(a => a.name = project)!);
+      break;
+    case "del":
+      await del(config.projects.find(a => a.name = project)!);
       break;
   }
 }
@@ -59,10 +74,12 @@ async function edit(project: ProjectConfiguration) {
     ],
   });
 
+  const projectName = project.name;
   const changePath = async () => {
     const newPath = await input({ message: "new path" });
     project.path = newPath;
   };
+
   const changeLocalesPath = async () => {
     const newLoacalesPath = await input({ message: "new newLoacalesPath" });
     project.localesPath = newLoacalesPath;
@@ -72,7 +89,7 @@ async function edit(project: ProjectConfiguration) {
     case "name":
       const newName = await input({ message: "new name" });
       project.name = newName;
-      editProject(project);
+      editProject(projectName,project);
       break;
     case "path":
       await changePath;
@@ -81,4 +98,15 @@ async function edit(project: ProjectConfiguration) {
       await changeLocalesPath;
       break;
   }
+}
+
+async function del(project: ProjectConfiguration) {
+  if(await input({message:"are you sure? y/N"}) !== "y"){
+    console.log("abord")
+    return;
+  }
+
+  await removeProject(project)
+  console.log(`removed project: ${project.name}`)
+        
 }

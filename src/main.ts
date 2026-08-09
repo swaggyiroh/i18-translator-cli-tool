@@ -1,11 +1,16 @@
 import commonjs = require("@inquirer/prompts");
 import { settingsMenu } from "./menue/settings";
 import { addTranslation } from "./menue/add";
+import { getCurrentProject } from "./util/config";
+
+
 
 async function main(): Promise<void> {
+  const currentProject = getCurrentProject();
+
   while (true) {
     const option = await commonjs.select({
-      message: "What do you want to do?",
+      message: `Current Project: ${currentProject?.name ?? "none"}`,
       choices: [
         {
           name: "Settings",

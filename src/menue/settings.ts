@@ -1,13 +1,7 @@
-import { input, select } from "@inquirer/prompts";
-import { initProject, loadConfig } from "../util/config";
+import { select } from "@inquirer/prompts";
+import { loadConfig } from "../util/config";
+import { init } from "./settings/init";
 import { manageProjects } from "./settings/manage";
-
-async function init(): Promise<void> {
-  const name = await input({ message: "Project Name?" });
-  const path = await input({ message: "Project Path?" });
-  const localesPath = await input({ message: "Loacles Directory Path?" });
-  initProject({ name, path, localesPath });
-}
 
 
 
@@ -41,3 +35,4 @@ export async function settingsMenu(): Promise<void> {
       return;
   }
 }
+
