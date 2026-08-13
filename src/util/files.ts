@@ -15,14 +15,14 @@ export async function writeFile(
   await fs.promises.writeFile(path, JSON.stringify(data, null, 2), "utf8");
 }
 
-export async function getLanguageFilePaths(path: string): string[] {
-  const dir = await fs.promises.readdir(path, { withFileTypes: true });
-  const result = [];
-  for (const file of dir) {
-    if (file.isFile()) {
-      result.push(file);
-    }
-  }
+export async function getLanguageFilePaths(
+  directory: string,
+): Promise<string[]> {
+  const entries = await fs.readdir(directory, { withFileTypes: true });
+
+  return entries
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".json"))
+    .map((entry) => path.join(directory, entry.name));
 }
 
 export function getWorkingDirectory() {
